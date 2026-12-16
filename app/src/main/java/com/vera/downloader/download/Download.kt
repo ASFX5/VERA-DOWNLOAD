@@ -261,7 +261,7 @@ class DownloadWorker(
         var forceRange = false
         repeat(4) {
             currentCoroutineContext().ensureActive()
-                            if (isStopped) throw IOException("Cancelado")
+            if (isStopped) throw IOException("Cancelado")
             try {
                 if (forceRange || destination.length() > 0) {
                     return@withContext rangedDownload(
@@ -319,7 +319,7 @@ class DownloadWorker(
                     val buffer = ByteArray(256 * 1024)
                     while (true) {
                         currentCoroutineContext().ensureActive()
-                            if (isStopped) throw IOException("Cancelado")
+                        if (isStopped) throw IOException("Cancelado")
                         val read = input.read(buffer)
                         if (read <= 0) break
                         output.write(buffer, 0, read)
@@ -363,7 +363,7 @@ class DownloadWorker(
         java.io.FileOutputStream(destination, start > 0).use { output ->
             while (true) {
                 currentCoroutineContext().ensureActive()
-                            if (isStopped) throw IOException("Cancelado")
+                if (isStopped) throw IOException("Cancelado")
                 val end = start + chunkSize - 1
                 var chunkBytes = 0L
                 var finished = false
@@ -384,7 +384,7 @@ class DownloadWorker(
                                 val buffer = ByteArray(256 * 1024)
                                 while (true) {
                                     currentCoroutineContext().ensureActive()
-                            if (isStopped) throw IOException("Cancelado")
+                                    if (isStopped) throw IOException("Cancelado")
                                     val read = input.read(buffer)
                                     if (read < 0) break
                                     output.write(buffer, 0, read)
@@ -408,7 +408,7 @@ class DownloadWorker(
                                 val buffer = ByteArray(256 * 1024)
                                 while (true) {
                                     currentCoroutineContext().ensureActive()
-                            if (isStopped) throw IOException("Cancelado")
+                                    if (isStopped) throw IOException("Cancelado")
                                     val read = input.read(buffer)
                                     if (read <= 0) break
                                     if (chunkBytes + read > range.length) throw IOException("Range ignorado")
