@@ -12,6 +12,7 @@ import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -40,6 +41,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
@@ -91,6 +93,9 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -114,6 +119,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -127,6 +133,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -180,7 +187,10 @@ fun VeraRoot(vm: MainViewModel) {
         }
     }
 
-    BackHandler(enabled = state.screen != Screen.Home) { vm.back() }
+    val wide = LocalConfiguration.current.screenWidthDp >= 700
+    BackHandler(enabled = drawerState.isOpen || state.screen != Screen.Home) {
+        if (drawerState.isOpen) scope.launch { drawerState.close() } else vm.back()
+    }
 
     CompositionLocalProvider(
         LocalLang provides language,
@@ -196,6 +206,7 @@ fun VeraRoot(vm: MainViewModel) {
                 DrawerContent(state, vm) { scope.launch { drawerState.close() } }
             }
         ) {
+        BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbar) },
@@ -207,7 +218,7 @@ fun VeraRoot(vm: MainViewModel) {
                 )
             },
             bottomBar = {
-                if (state.screen == Screen.Home || state.screen == Screen.History || state.screen == Screen.Settings) {
+                if (!wide && state.screen in listOf(Screen.Home, Screen.History, Screen.Settings)) {
                     VeraBottomBar(
                         screen = state.screen,
                         running = state.history.count { it.isRunning },
@@ -222,7 +233,13 @@ fun VeraRoot(vm: MainViewModel) {
                     .padding(padding),
                 contentAlignment = Alignment.TopCenter
             ) {
-                Box(Modifier.widthIn(max = 1000.dp).fillMaxSize()) {
+                Row(Modifier.fillMaxSize()) {
+                if (wide && state.screen in listOf(Screen.Home, Screen.History, Screen.Settings)) {
+                    VeraRail(state.screen, vm)
+                }
+                Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.widthIn(max = 860.dp).fillMaxSize()) {
+                key(state.screen, if (state.screen == Screen.Preview) state.result?.sourceUrl else null) {
                 when (state.screen) {
                     Screen.Home -> HomeScreen(state, vm)
                     Screen.Preview -> PreviewScreen(state, vm)
@@ -231,6 +248,9 @@ fun VeraRoot(vm: MainViewModel) {
                     Screen.Vip -> VipScreen(state, vm)
                     Screen.HowTo -> HowToScreen(vm)
                     Screen.Feedback -> FeedbackScreen(vm)
+                }
+                }
+                }
                 }
                 }
             }
@@ -257,116 +277,130 @@ fun VeraRoot(vm: MainViewModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VeraTopBar(screen: Screen, vm: MainViewModel, onMenu: () -> Unit) {
+    val main = screen in listOf(Screen.Home, Screen.History, Screen.Settings)
+    val language = LocalLang.current
     TopAppBar(
         title = {
-            Text(
-                text = when (screen) {
-                    Screen.Home -> "Vera Downloader"
+            if (screen == Screen.Home) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                        Icon(Icons.Filled.Download, null, tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(8.dp).size(20.dp))
+                    }
+                    Text("Vera", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("TURBO", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                }
+            } else {
+                Text(when (screen) {
                     Screen.Preview -> "Prévia"
                     Screen.History -> "Downloads"
                     Screen.Settings -> "Ajustes"
                     Screen.Vip -> "Vera VIP"
                     Screen.HowTo -> "Como baixar"
                     Screen.Feedback -> "Enviar feedback"
-                },
-                fontWeight = FontWeight.Bold
-            )
+                    else -> "Vera"
+                }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            }
         },
         navigationIcon = {
-            if (screen == Screen.Home) {
-                IconButton(onClick = onMenu) {
-                    Icon(Icons.Filled.Menu, contentDescription = "Menu")
-                }
-            } else {
-                IconButton(onClick = { vm.back() }) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = "Voltar")
-                }
+            if (!main) IconButton(onClick = vm::back) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, I18n.translate(language, "Voltar"))
             }
         },
         actions = {
-
+            if (main) IconButton(onClick = onMenu) {
+                Icon(Icons.Filled.Menu, I18n.translate(language, "Menu"))
+            }
         },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background
-        )
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
     )
 }
 
 @Composable
 private fun VeraBottomBar(screen: Screen, running: Int, vm: MainViewModel) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-        NavigationBarItem(
-            selected = screen == Screen.Home,
-            onClick = { vm.go(Screen.Home) },
-            icon = { Icon(Icons.Filled.Home, contentDescription = null) },
-            label = { Text("Início") }
-        )
-        NavigationBarItem(
-            selected = screen == Screen.History,
-            onClick = { vm.go(Screen.History) },
-            icon = {
-                BadgedBox(
-                    badge = {
-                        if (running > 0) {
-                            Badge { Text(running.toString()) }
-                        }
-                    }
-                ) {
-                    Icon(Icons.Filled.Download, contentDescription = null)
-                }
-            },
-            label = { Text("Histórico") }
-        )
-        NavigationBarItem(
-            selected = screen == Screen.Settings,
-            onClick = { vm.go(Screen.Settings) },
-            icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-            label = { Text("Ajustes") }
-        )
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Column {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+            NavigationBar(containerColor = MaterialTheme.colorScheme.background, tonalElevation = 0.dp) {
+                val colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                NavigationBarItem(selected = screen == Screen.Home, onClick = { vm.go(Screen.Home) },
+                    icon = { Icon(Icons.Filled.Home, null) }, label = { Text("Início") }, colors = colors)
+                NavigationBarItem(selected = screen == Screen.History, onClick = { vm.go(Screen.History) },
+                    icon = { BadgedBox(badge = { if (running > 0) Badge { Text(running.toString()) } }) {
+                        Icon(Icons.Filled.Download, null)
+                    } }, label = { Text("Downloads") }, colors = colors)
+                NavigationBarItem(selected = screen == Screen.Settings, onClick = { vm.go(Screen.Settings) },
+                    icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("Ajustes") }, colors = colors)
+            }
+        }
+    }
+}
+
+@Composable
+private fun VeraRail(screen: Screen, vm: MainViewModel) {
+    NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
+        NavigationRailItem(selected = screen == Screen.Home, onClick = { vm.go(Screen.Home) },
+            icon = { Icon(Icons.Filled.Home, null) }, label = { Text("Início") })
+        NavigationRailItem(selected = screen == Screen.History, onClick = { vm.go(Screen.History) },
+            icon = { Icon(Icons.Filled.Download, null) }, label = { Text("Downloads") })
+        NavigationRailItem(selected = screen == Screen.Settings, onClick = { vm.go(Screen.Settings) },
+            icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("Ajustes") })
     }
 }
 
 @Composable
 private fun DrawerContent(state: UiState, vm: MainViewModel, onClose: () -> Unit) {
-    ModalDrawerSheet {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-        ) {
-            Text(
-                "Vera",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold
-            )
-            Text(
-                "Downloader",
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(Modifier.height(16.dp))
-            DrawerItem(Icons.Filled.Star, "Como baixar") {
-                onClose()
-                vm.go(Screen.HowTo)
+    val language = LocalLang.current
+    ModalDrawerSheet(
+        modifier = Modifier.widthIn(max = 304.dp).fillMaxWidth(),
+        drawerContainerColor = MaterialTheme.colorScheme.surface,
+        drawerShape = RoundedCornerShape(topEnd = 22.dp, bottomEnd = 22.dp)
+    ) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Icon(Icons.Filled.Download, null, modifier = Modifier.padding(12.dp).size(24.dp),
+                        tint = MaterialTheme.colorScheme.primary)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Vera", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("TURBO", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                }
+                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, I18n.translate(language, "Fechar")) }
             }
-            DrawerItem(Icons.Filled.HelpOutline, "Enviar feedback") {
-                onClose()
-                vm.go(Screen.Feedback)
-            }
-            DrawerItem(Icons.Filled.PersonAdd, "Recomende aos amigos") {
-                onClose()
-                vm.shareApp()
-            }
-            Spacer(Modifier.height(16.dp))
-            Text(
-                "V${BuildConfig.VERSION_NAME} (debug)",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
-            )
+            Spacer(Modifier.height(20.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Spacer(Modifier.height(12.dp))
+            val destinations = listOf(
+                Triple(Screen.Home, Icons.Filled.Home, "Início"),
+                Triple(Screen.History, Icons.Filled.Download, "Downloads"),
+                Triple(Screen.Settings, Icons.Filled.Settings, "Ajustes")
+            )
+            destinations.forEach { (screen, icon, label) ->
+                NavigationDrawerItem(label = { Text(label) }, selected = state.screen == screen,
+                    icon = { Icon(icon, null) }, onClick = { onClose(); vm.go(screen) })
+            }
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            Spacer(Modifier.height(12.dp))
+            DrawerItem(Icons.Filled.HelpOutline, "Como baixar") { onClose(); vm.go(Screen.HowTo) }
+            DrawerItem(Icons.Filled.Share, "Recomende aos amigos") { onClose(); vm.shareApp() }
+            DrawerItem(Icons.Filled.ErrorOutline, "Enviar feedback") { onClose(); vm.go(Screen.Feedback) }
+            Spacer(Modifier.height(20.dp))
+            OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                Spacer(Modifier.width(8.dp)); Text("Voltar")
+            }
+            Text("Versão ${BuildConfig.VERSION_NAME}", modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -491,58 +525,68 @@ private fun StepCard(number: String, text: String) {
 
 @Composable
 private fun HomeScreen(state: UiState, vm: MainViewModel) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    val running = state.history.count { it.isRunning }
+    val completed = state.history.count { it.isDone }
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
-            Column {
-                Text(
-                    "Baixe em 1 toque",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "Baixe vídeos do TikTok, YouTube, Instagram e Facebook em segundos.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Baixe em 1 toque", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Baixe vídeos do TikTok, YouTube, Instagram e Facebook em segundos.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item { PasteCard(state, vm) }
+        if (state.loading) item { LoadingCard() }
+        state.error?.let { message -> item { ErrorCard(message, vm) } }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Funciona com", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                PlatformsRow()
             }
         }
         item {
-            PasteCard(state, vm)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeStat("Baixando", running, Icons.Filled.Download, Modifier.weight(1f)) { vm.go(Screen.History) }
+                HomeStat("Concluído", completed, Icons.Filled.CheckCircle, Modifier.weight(1f)) { vm.go(Screen.History) }
+            }
         }
-        if (state.loading) {
-            item { LoadingCard() }
-        }
-        state.error?.let { message ->
-            item { ErrorCard(message, vm) }
-        }
-        item { PlatformsRow() }
         val errorCount = state.history.count { it.status == Status.ERROR }
-        if (errorCount > 0) {
-            item { ErrorBanner(errorCount) { vm.go(Screen.History) } }
-        }
+        if (errorCount > 0) item { ErrorBanner(errorCount) { vm.go(Screen.History) } }
+        item { SectionHeader("Recentes", "Ver tudo") { vm.go(Screen.History) } }
         if (state.history.isNotEmpty()) {
-            item { FrequentAuthors(state, vm) }
-        }
-        if (state.history.isNotEmpty()) {
-            item {
-                SectionHeader(
-                    title = "Recentes",
-                    action = "Ver tudo",
-                    onAction = { vm.go(Screen.History) }
-                )
-            }
-            items(state.history.take(3), key = { it.id }) { record ->
-                RecentRow(record, vm)
-            }
+            items(state.history.take(4), key = { it.id }) { RecentRow(it, vm) }
         } else {
-            item { HowItWorks() }
+            item {
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+                    Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Download, null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(12.dp))
+                        Text("Nenhum download ainda", style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
         }
-        item { Spacer(Modifier.height(8.dp)) }
+        item {
+            TextButton(onClick = { vm.go(Screen.HowTo) }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.HelpOutline, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp)); Text("Como baixar")
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeStat(label: String, value: Int, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    Surface(modifier = modifier.clickable(onClick = onClick), shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(value.toString(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -559,13 +603,15 @@ private fun PasteCard(state: UiState, vm: MainViewModel) {
         }
     }
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(24.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
-            Modifier.padding(16.dp),
+            Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            Text("Novo download", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = field,
                 onValueChange = {
@@ -574,9 +620,10 @@ private fun PasteCard(state: UiState, vm: MainViewModel) {
                 },
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("Cole um ou vários links…") },
-                minLines = 2,
-                maxLines = 4,
-                shape = RoundedCornerShape(16.dp),
+                minLines = 1,
+                maxLines = 3,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                shape = RoundedCornerShape(12.dp),
                 trailingIcon = {
                     if (field.text.isNotEmpty()) {
                         IconButton(onClick = {
@@ -665,7 +712,7 @@ private fun PlatformsRow() {
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        PlatformPill(Platform.TIKTOK, R.drawable.ic_tiktok, Color(0xFF111111), Modifier.weight(1f))
+        PlatformPill(Platform.TIKTOK, R.drawable.ic_tiktok, Color(0xFF13BEB5), Modifier.weight(1f))
         PlatformPill(Platform.YOUTUBE, R.drawable.ic_youtube, Color(0xFFFF3355), Modifier.weight(1f))
         PlatformPill(Platform.INSTAGRAM, R.drawable.ic_instagram, Color(0xFFE1306C), Modifier.weight(1f))
         PlatformPill(Platform.FACEBOOK, R.drawable.ic_facebook, Color(0xFF1877F2), Modifier.weight(1f))
@@ -679,7 +726,8 @@ private fun PlatformPill(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(modifier = modifier, shape = RoundedCornerShape(50), color = color.copy(alpha = 0.12f)) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
         Row(
             Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -688,7 +736,7 @@ private fun PlatformPill(
             Icon(
                 painterResource(iconRes),
                 platform.label,
-                tint = Color.Unspecified,
+                tint = if (platform == Platform.TIKTOK) MaterialTheme.colorScheme.onSurface else Color.Unspecified,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -858,11 +906,6 @@ private fun PreviewScreen(state: UiState, vm: MainViewModel) {
     val images = result.items.filter { it.kind == MediaKind.IMAGE }
     val multiImage = images.size > 1
     val media = if (multiImage) result.items.filter { it.kind != MediaKind.IMAGE } else result.items
-    val shareable = state.history
-        .filter { it.sourceUrl == result.sourceUrl && it.canShare }
-        .let { done ->
-            done.firstOrNull { it.kind == MediaKind.VIDEO.name } ?: done.firstOrNull()
-        }
     val batchItems = DownloadRules.pendingBatchImages(result.sourceUrl, result.items, state.history)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -870,11 +913,13 @@ private fun PreviewScreen(state: UiState, vm: MainViewModel) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(Modifier.widthIn(max = 560.dp).fillMaxWidth()) { CoverCard(result) }
+            Box(Modifier.widthIn(max = 480.dp).fillMaxWidth()) { CoverCard(result) }
         } }
         item { TitleBlock(result) }
-        if (result.items.isNotEmpty()) {
-            item { QuickActions(result, shareable, batchItems, vm) }
+        if (batchItems.isNotEmpty()) {
+            item { Button(onClick = { vm.downloadItems(batchItems) }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.Download, null); Spacer(Modifier.width(8.dp)); Text("Download em lote")
+            } }
         }
         if (result.items.isEmpty()) {
             item { NoteCard(result.note ?: "Não foi possível liberar o download desta publicação.") }
@@ -1024,7 +1069,7 @@ private fun NoteCard(text: String) {
 
 @Composable
 private fun CoverCard(result: ParseResult) {
-    Card(shape = RoundedCornerShape(24.dp)) {
+    Card(shape = RoundedCornerShape(16.dp)) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -1078,7 +1123,7 @@ private fun TitleBlock(result: ParseResult) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             result.title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis
@@ -1106,12 +1151,7 @@ private fun TitleBlock(result: ParseResult) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                "via ${result.provider}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+
         }
     }
 }
@@ -1235,89 +1275,46 @@ private fun MediaRow(
     onOpen: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null
 ) {
-    val shareAction = if (record?.canShare == true) onShare else null
-    val isRunning = record?.isRunning == true
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(
-                if (shareAction != null && onOpen != null) {
-                    Modifier.clickable(onClick = onOpen)
-                } else {
-                    Modifier
+    val running = record?.isRunning == true
+    val saved = record?.canShare == true
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Icon(kindIcon(item.kind), null, modifier = Modifier.padding(10.dp).size(22.dp),
+                        tint = MaterialTheme.colorScheme.primary)
                 }
-            ),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(18.dp)
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    kindIcon(item.kind),
-                    null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(22.dp)
-                )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(mediaTitle(item), style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Text(listOfNotNull(item.extension.uppercase(), formatBytes(item.sizeBytes)).joinToString("  •  "),
+                            style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (saved) Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
             }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    mediaTitle(item),
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    mediaSubtitle(item),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            if (shareAction != null) {
-                FilledTonalButton(
-                    onClick = shareAction,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                ) {
-                    Icon(Icons.Filled.Share, null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text("Compartilhar", fontSize = 12.sp)
-                }
-            } else if (isRunning) {
-                FilledTonalButton(
-                    onClick = {},
-                    enabled = false,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(14.dp),
-                        strokeWidth = 2.dp
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    val pct = ((record?.progress ?: 0f) * 100).toInt()
-                    Text(if (pct > 0) "$pct%" else "Baixando", fontSize = 12.sp)
-                }
+            if (item.watermarkFree) Text("sem marca d'água", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (running) {
+                if ((record?.total ?: 0L) > 0L) LinearProgressIndicator(progress = { record?.progress ?: 0f },
+                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)))
+                else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Text("Baixando", style = MaterialTheme.typography.labelMedium)
             } else {
-                FilledTonalButton(
-                    onClick = onDownload,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                ) {
-                    Icon(Icons.Filled.Download, null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text("Baixar", fontSize = 12.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (saved && onOpen != null) OutlinedButton(onClick = onOpen, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Filled.PlayArrow, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp)); Text("Abrir")
+                    }
+                    Button(onClick = if (saved && onShare != null) onShare else onDownload, modifier = Modifier.weight(1f)) {
+                        Icon(if (saved && onShare != null) Icons.Filled.Share else Icons.Filled.Download, null,
+                            modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp)); Text(if (saved && onShare != null) "Compartilhar" else "Baixar")
+                    }
                 }
             }
         }
@@ -1468,7 +1465,8 @@ private fun HistoryScreen(state: UiState, vm: MainViewModel) {
 private fun HistoryCard(record: DownloadRecord, vm: MainViewModel) {
     var confirmWallpaper by remember { mutableStateOf(false) }
     var confirmRingtone by remember { mutableStateOf(false) }
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Thumb(record, 58.dp) { if (record.isDone) vm.open(record) }
@@ -1691,63 +1689,49 @@ private fun Thumb(
 @Composable
 private fun SettingsScreen(state: UiState, vm: MainViewModel) {
     val settings = state.settings
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item { SettingsSection("Downloads") }
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column {
-                    SwitchRow(
-                        "Baixar automaticamente ao compartilhar",
-                        "Vale só para links recebidos pelo Compartilhar; “Analisar” sempre mostra as opções",
-                        settings.autoDownload,
-                        vm::setAutoDownload
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-                    OverlaySwitchRow(state, vm)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-                    SwitchRow(
-                        "Somente Wi-Fi",
-                        "Evita gastar dados móveis em arquivos grandes",
-                        settings.wifiOnly,
-                        vm::setWifiOnly
-                    )
+            SettingsSection("Aparência")
+            Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Tema", style = MaterialTheme.typography.titleMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ThemeChip("Sistema", "system", settings.theme, vm)
+                        ThemeChip("Claro", "light", settings.theme, vm)
+                        ThemeChip("Escuro", "dark", settings.theme, vm)
+                    }
                 }
             }
         }
-        item { SettingsSection("Qualidade preferida") }
+        item { SettingsSection("Idioma"); LanguageCard(settings.language, vm) }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = settings.hdPreferred,
-                    onClick = { vm.setHdPreferred(true) },
-                    label = { Text("HD") }
-                )
-                FilterChip(
-                    selected = !settings.hdPreferred,
-                    onClick = { vm.setHdPreferred(false) },
-                    label = { Text("Econômica") }
-                )
+            SettingsSection("Downloads")
+            Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+                Column {
+                    SwitchRow("Baixar automaticamente ao compartilhar",
+                        "Vale só para links recebidos pelo Compartilhar; “Analisar” sempre mostra as opções",
+                        settings.autoDownload, vm::setAutoDownload)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    OverlaySwitchRow(state, vm)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    SwitchRow("Somente Wi-Fi", "Evita gastar dados móveis em arquivos grandes",
+                        settings.wifiOnly, vm::setWifiOnly)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                        Text("Qualidade preferida", style = MaterialTheme.typography.titleMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = settings.hdPreferred, onClick = { vm.setHdPreferred(true) }, label = { Text("HD") })
+                            FilterChip(selected = !settings.hdPreferred, onClick = { vm.setHdPreferred(false) }, label = { Text("Econômica") })
+                        }
+                    }
+                }
             }
         }
-        item { SettingsSection("Idioma") }
-        item { LanguageCard(settings.language, vm) }
-        item { SettingsSection("Aparência") }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemeChip("Sistema", "system", settings.theme, vm)
-                ThemeChip("Claro", "light", settings.theme, vm)
-                ThemeChip("Escuro", "dark", settings.theme, vm)
-            }
-        }
-        item { SettingsSection("Atualizações") }
-        item { UpdateCard(vm) }
-        item { SettingsSection("Sobre") }
-        item { AboutCard() }
-        item { Spacer(Modifier.height(40.dp)) }
+        item { SettingsSection("Sobre"); AboutCard() }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
@@ -1929,7 +1913,8 @@ private fun FeedbackScreen(vm: MainViewModel) {
 private fun SettingsSection(title: String) {
     Text(
         title,
-        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(bottom = 8.dp, start = 2.dp),
+        style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary
     )
@@ -2054,10 +2039,11 @@ private fun SwitchRow(
             Text(title, fontWeight = FontWeight.SemiBold)
             Text(
                 subtitle,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        Spacer(Modifier.width(12.dp))
         Switch(
             checked = checked,
             onCheckedChange = onChange,

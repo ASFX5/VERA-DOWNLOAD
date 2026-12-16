@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         startOverlayIfNeeded()
         setContent {
             val state by viewModel.state.collectAsState()
-            VeraTheme(theme = state.settings.theme) {
+            VeraTheme(theme = state.settings.theme, language = com.vera.downloader.i18n.I18n.resolve(state.settings.language)) {
                 VeraRoot(viewModel)
             }
         }
