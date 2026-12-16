@@ -1,0 +1,186 @@
+name: Android verification and release candidates
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vera-candidate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preflight dedicated Linux VM
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Linux
+          test "$(nproc)" -ge 2
+          test "$(awk '/MemAvailable/ {print $2}' /proc/meminfo)" -ge 6000000
+          test "$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')" -ge 12000000
+          nproc
+          free -m
+          swapon --show
+          df -h "$RUNNER_TEMP"
+          dd if=/dev/zero of="$RUNNER_TEMP/vera-io-preflight" bs=1M count=32 conv=fsync status=none
+          test "$(stat -c %s "$RUNNER_TEMP/vera-io-preflight")" = 33554432
+          rm -- "$RUNNER_TEMP/vera-io-preflight"
+
+      - name: Checkout exact workflow commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          submodules: false
+          lfs: false
+
+      - name: Check source identity and protected file names
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          mkdir -p release-output
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          paths = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
+          protected = re.compile(r'(^|/)(\.env($|\.)|local\.properties$)|\.(jks|keystore|p12|pfx|key|pem)$', re.I)
+          assert not any(protected.search(p) for p in paths if p), 'Protected file name in tracked source'
+          assert not pathlib.Path('local.properties').exists()
+          PY
+
+      - name: Scan current public tree with redaction
+        id: source_scan
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/gitleaks.tar.gz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check --status
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          status=0
+          "$RUNNER_TEMP/gitleaks" dir . --no-banner --redact=100 --report-format json --report-path "$RUNNER_TEMP/gitleaks.json" > "$RUNNER_TEMP/gitleaks.log" 2>&1 || status=$?
+          SCAN_STATUS="$status" python3 - <<'PY'
+          import json, os, pathlib
+          report = pathlib.Path(os.environ['RUNNER_TEMP']) / 'gitleaks.json'
+          findings = json.loads(report.read_text()) if report.exists() else []
+          safe = {'exit_code': int(os.environ['SCAN_STATUS']), 'findings': [
+              {'rule': f.get('RuleID'), 'file': f.get('File')} for f in findings]}
+          pathlib.Path('release-output/scan-status.json').write_text(json.dumps(safe, indent=2))
+          print('Scanner exit code:', safe['exit_code'], 'finding count:', len(findings))
+          PY
+          python3 -I -B -m unittest discover -s .github/scripts -p 'test_classify_public_client_key.py' > "$RUNNER_TEMP/classification-tests.log" 2>&1
+          python3 -I -B .github/scripts/classify_public_client_key.py --report "$RUNNER_TEMP/gitleaks.json" --output release-output/public-key-investigation.json --scanner-exit "$status"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Synthetic candidate checks
+        run: |
+          python3 -I -B -m unittest discover -s .github/scripts -p 'test_verify_unsigned.py'
+          python3 -I -B -m unittest discover -s .github/scripts -p 'test_release_metadata.py'
+          python3 -I -B -m unittest discover -s .github/scripts -p 'test_finalize_candidate.py'
+
+      - name: Check Android SDK and release version
+        run: |
+          set -euo pipefail
+          sdk_status=0
+          sdk_reason=already_installed
+          if [ ! -x "$ANDROID_HOME/build-tools/36.0.0/aapt" ] || [ ! -d "$ANDROID_HOME/platforms/android-36" ]; then
+            sdk_reason=installation_required
+            sdkmanager_path="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if [ ! -x "$sdkmanager_path" ]; then
+              sdk_status=127
+              sdk_reason=manager_missing
+            else
+              JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}" "$sdkmanager_path" 'platforms;android-36' 'build-tools;36.0.0' > "$RUNNER_TEMP/sdk-install.log" 2>&1 || sdk_status=$?
+              if [ "$sdk_status" != 0 ]; then sdk_reason=installation_failed; fi
+            fi
+          fi
+          SDK_STATUS="$sdk_status" SDK_REASON="$sdk_reason" python3 - <<'PY'
+          import json, os, pathlib
+          result = {'exit_code': int(os.environ['SDK_STATUS']), 'reason': os.environ['SDK_REASON']}
+          pathlib.Path('release-output/sdk-status.json').write_text(json.dumps(result))
+          print(json.dumps(result))
+          PY
+          test "$sdk_status" = 0
+          test -x "$ANDROID_HOME/build-tools/36.0.0/aapt"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          python3 -I -B .github/scripts/release_metadata.py
+
+      - name: Tests lint and unsigned release build
+        run: |
+          set -euo pipefail
+          status=0
+          bash gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease :app:bundleRelease --no-daemon --console=plain --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' > "$RUNNER_TEMP/gradle-build.log" 2>&1 || status=$?
+          BUILD_STATUS="$status" python3 - <<'PY'
+          import json, os, pathlib, xml.etree.ElementTree as ET
+          tests = [ET.parse(p).getroot() for p in pathlib.Path('app/build/test-results/testDebugUnitTest').glob('TEST-*.xml')]
+          summary = {'gradle_exit_code': int(os.environ['BUILD_STATUS']),
+              'tests': sum(int(t.get('tests', 0)) for t in tests),
+              'failures': sum(int(t.get('failures', 0)) for t in tests),
+              'errors': sum(int(t.get('errors', 0)) for t in tests)}
+          lint = pathlib.Path('app/build/reports/lint-results-debug.xml')
+          if lint.exists():
+              issues = ET.parse(lint).getroot().findall('issue')
+              summary['lint'] = {s: sum(i.get('severity') == s for i in issues) for s in ('Fatal', 'Error', 'Warning')}
+              summary['lint_error_ids'] = sorted({i.get('id') for i in issues if i.get('severity') in ('Fatal', 'Error')})
+          pathlib.Path('release-output/validation.json').write_text(json.dumps(summary, indent=2))
+          print(json.dumps(summary))
+          if summary['gradle_exit_code'] == 0:
+              assert summary['tests'] > 0 and summary['failures'] == summary['errors'] == 0
+              assert lint.exists() and summary['lint']['Fatal'] == summary['lint']['Error'] == 0
+          PY
+          if [ "$status" != 0 ]; then
+            grep -E '^> Task :[A-Za-z0-9_:]+ FAILED$|^BUILD FAILED' "$RUNNER_TEMP/gradle-build.log" || true
+            exit "$status"
+          fi
+          if [ -d tests ]; then
+            python_status=0
+            python3 -B -m unittest discover -s tests > "$RUNNER_TEMP/python-tests.log" 2>&1 || python_status=$?
+            echo "Python test exit code: $python_status"
+            test "$python_status" = 0
+          fi
+
+      - name: Verify APK AAB and provenance
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          test -f "$apk"
+          if "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk" > "$RUNNER_TEMP/signature-check.log" 2>&1; then
+            echo 'Unexpected signed APK; stop before distribution'
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk" > "$RUNNER_TEMP/alignment-check.log" 2>&1
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $RUNNER_TEMP/bundletool.jar" | sha256sum --check --status
+          java -jar "$RUNNER_TEMP/bundletool.jar" validate --bundle=app/build/outputs/bundle/release/app-release.aab > "$RUNNER_TEMP/bundle-validation.log" 2>&1
+          python3 -I -B .github/scripts/release_metadata.py --bundletool "$RUNNER_TEMP/bundletool.jar"
+
+      - name: Upload candidate and sanitized reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vera-candidate-${{ github.sha }}-${{ github.run_attempt }}
+          path: release-output/
+          if-no-files-found: error
+          retention-days: 7

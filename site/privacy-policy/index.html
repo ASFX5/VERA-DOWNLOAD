@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Política de Privacidade / Privacy Policy — Vera Downloader</title>
+  <meta name="description" content="Política de Privacidade (PT-BR e English) do aplicativo Android Vera Downloader, desenvolvido por Joao Salazar (SoluxMart).">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="skip-link visually-hidden" href="#main">Pular para o conteúdo principal</a>
+      <a class="brand" href="/">Vera <span>Downloader</span></a>
+      <nav aria-label="Principal">
+        <ul class="nav-list">
+          <li><a href="#pt-br">Português (BR)</a></li>
+          <li><a href="#en" lang="en">English</a></li>
+          <li><a href="/support">Suporte e Exclusão de Dados</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <article class="card" id="pt-br" lang="pt-BR">
+        <h1>Política de Privacidade — Vera Downloader</h1>
+        <dl class="meta">
+          <div><dt>Última atualização</dt><dd>9 de dezembro de 2026</dd></div>
+          <div><dt>Aplicativo</dt><dd>Vera Downloader (<code>com.vera.downloader</code>)</dd></div>
+          <div><dt>Desenvolvedor / Controlador</dt><dd>Joao Salazar (SoluxMart)</dd></div>
+          <div><dt>Contato de privacidade</dt><dd><a href="mailto:support@soluxmart.com">support@soluxmart.com</a></dd></div>
+        </dl>
+
+        <h2>1. Visão geral e independência</h2>
+        <p>O <strong>Vera Downloader</strong> é um aplicativo Android independente desenvolvido por <strong>Joao Salazar (SoluxMart)</strong> para analisar links públicos de mídia informados pelo usuário e salvar vídeos, imagens e áudios localmente no dispositivo.</p>
+        <p>O aplicativo <strong>não possui vínculo, parceria, endosso ou afiliação</strong> com nenhuma plataforma de vídeo, rede social ou marca de terceiros. O Vera Downloader <strong>não exige conta ou login</strong>, <strong>não exibe anúncios</strong> e <strong>não inclui SDKs de analytics, publicidade ou telemetria</strong>.</p>
+
+        <h2>2. Dados armazenados localmente no dispositivo</h2>
+        <ul>
+          <li><strong>Histórico de downloads (<code>vera.db</code>):</strong> URL informada, rótulo da origem, título, autor exibido na mídia, URL da miniatura, tipo de mídia (vídeo, áudio ou imagem), qualidade, tipo MIME, nome do arquivo, URI local, status/progresso, mensagens de erro e data/hora.</li>
+          <li><strong>Preferências do app (<code>vera_settings</code>):</strong> idioma, tema (sistema, claro ou escuro), qualidade preferida, download somente via Wi-Fi, download automático ao compartilhar e status do atalho flutuante opcional.</li>
+          <li><strong>Arquivos baixados:</strong> gravados nas pastas públicas de mídia do aparelho (<code>Movies/Vera Downloader</code>, <code>Pictures/Vera Downloader</code> e <code>Music/Vera Downloader</code>), usando cache interno apenas durante a transferência ou processamento local de mídia.</li>
+          <li><strong>Área de transferência (Clipboard):</strong> lida <strong>exclusivamente</strong> quando você toca em <strong>Colar</strong> ou abre manualmente a janela do atalho flutuante opcional. O app não monitora a área de transferência em segundo plano.</li>
+        </ul>
+        <p>O manifesto Android define <code>android:allowBackup="true"</code>; caso o backup automático do Android esteja ativo no seu dispositivo, o sistema operacional pode incluir o banco local e as preferências no backup da sua conta do aparelho.</p>
+
+        <h2>3. Comunicações de rede e serviços externos</h2>
+        <p>O desenvolvedor <strong>não opera servidor próprio (backend)</strong> para coletar, armazenar ou criar perfis com os seus downloads. Todas as requisições de rede utilizam <strong>HTTPS</strong> (<code>usesCleartextTraffic="false"</code>):</p>
+        <ul>
+          <li><strong>Resolução de links e download de mídia:</strong> ao colar ou compartilhar uma URL pública, o aplicativo consulta via HTTPS o host de origem informado ou APIs públicas externas de terceiros para obter metadados e links de mídia, baixando os arquivos e miniaturas das respectivas CDNs. Esses servidores externos recebem o endereço IP da conexão, cabeçalhos HTTP padrão e a URL solicitada, sob as políticas de privacidade de cada serviço.</li>
+          <li><strong>Verificação de atualizações:</strong> ao tocar em <strong>Ajustes → Atualizações → Verificar</strong>, o app utiliza a biblioteca oficial <strong>Google Play In-App Updates</strong>, regida pela Política de Privacidade do Google.</li>
+          <li><strong>Envio voluntário de feedback:</strong> a tela <strong>Enviar feedback</strong> abre o aplicativo de e-mail do próprio usuário (<code>mailto:support@soluxmart.com</code>) com rascunho contendo categoria, mensagem digitada, e-mail opcional, versão do app e informações básicas do aparelho (fabricante, modelo e versão do Android). Nada é enviado sem a sua revisão e confirmação.</li>
+        </ul>
+
+        <h2>4. Permissões do Android</h2>
+        <ul>
+          <li><strong><code>INTERNET</code> e <code>ACCESS_NETWORK_STATE</code>:</strong> analisar links, baixar mídia e respeitar a opção "Somente Wi-Fi".</li>
+          <li><strong><code>POST_NOTIFICATIONS</code>:</strong> exibir progresso, conclusão, erro e ação de cancelar downloads.</li>
+          <li><strong><code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_DATA_SYNC</code> e <code>WAKE_LOCK</code>:</strong> manter downloads ativos em segundo plano via WorkManager com notificação visível.</li>
+          <li><strong><code>SYSTEM_ALERT_WINDOW</code> e <code>FOREGROUND_SERVICE_SPECIAL_USE</code>:</strong> utilizados apenas quando você ativa manualmente o atalho flutuante opcional nas configurações.</li>
+          <li><strong><code>SET_WALLPAPER</code> e <code>WRITE_SETTINGS</code>:</strong> utilizadas apenas quando você escolhe aplicar uma imagem como papel de parede ou um áudio como toque do celular.</li>
+          <li><strong><code>WRITE_EXTERNAL_STORAGE</code> (Android 8–9 / API &le; 28):</strong> salvar arquivos em versões antigas do Android.</li>
+        </ul>
+
+        <h2>5. Retenção e exclusão de dados</h2>
+        <p>Você pode excluir downloads individuais ou limpar itens concluídos no <strong>Histórico</strong>, apagar todos os dados locais em <strong>Configurações do Android → Apps → Vera Downloader → Armazenamento → Limpar dados</strong> ou desinstalar o app. Para solicitações relacionadas a e-mails de suporte ou direitos previstos na LGPD (Lei nº 13.709/2018), entre em contato por <a href="mailto:support@soluxmart.com">support@soluxmart.com</a> ou consulte <a href="/support">Suporte e Exclusão de Dados</a>.</p>
+
+        <h2>6. Privacidade de crianças</h2>
+        <p>O Vera Downloader não é direcionado a menores de 13 anos e não coleta intencionalmente dados pessoais de crianças.</p>
+
+        <h2>7. Alterações nesta política</h2>
+        <p>Esta Política de Privacidade pode ser atualizada periodicamente. A data da revisão mais recente estará sempre exibida no topo desta página.</p>
+      </article>
+
+      <article class="card" id="en" lang="en">
+        <h2 class="section-title">Privacy Policy — Vera Downloader</h2>
+        <dl class="meta">
+          <div><dt>Last updated</dt><dd>December 9, 2026</dd></div>
+          <div><dt>Application</dt><dd>Vera Downloader (<code>com.vera.downloader</code>)</dd></div>
+          <div><dt>Developer / Controller</dt><dd>Joao Salazar (SoluxMart)</dd></div>
+          <div><dt>Privacy contact</dt><dd><a href="mailto:support@soluxmart.com">support@soluxmart.com</a></dd></div>
+        </dl>
+
+        <h3>1. Overview and Independence</h3>
+        <p><strong>Vera Downloader</strong> is an independent Android application developed by <strong>Joao Salazar (SoluxMart)</strong> that parses user-supplied public media links and saves videos, images, and audio locally on the device.</p>
+        <p>Vera Downloader is <strong>not affiliated with, endorsed by, or connected to</strong> any third-party media platform, social network, or trademark owner. The app <strong>requires no account or login</strong>, <strong>shows no ads</strong>, and <strong>contains no analytics, advertising, or crash-tracking SDKs</strong>.</p>
+
+        <h3>2. Data Stored Locally on Your Device</h3>
+        <ul>
+          <li><strong>Download history (<code>vera.db</code>):</strong> source URL, origin label, title, author handle, thumbnail URL, media type, quality, MIME type, file name, local content URI, download status/progress, error messages, and timestamps.</li>
+          <li><strong>App preferences (<code>vera_settings</code>):</strong> language, theme, preferred quality, Wi-Fi-only toggle, auto-download toggle, and optional floating shortcut toggle.</li>
+          <li><strong>Downloaded media files:</strong> saved to shared device media directories (<code>Movies/Vera Downloader</code>, <code>Pictures/Vera Downloader</code>, <code>Music/Vera Downloader</code>), with temporary cache files deleted after completion.</li>
+          <li><strong>Clipboard:</strong> read <strong>only</strong> when you explicitly tap <strong>Paste</strong> or manually open the optional floating shortcut dialog.</li>
+        </ul>
+        <p>Because <code>android:allowBackup="true"</code> is enabled, Android's system backup (if enabled by you) may back up local app data to your device backup account.</p>
+
+        <h3>3. Network Requests and External Services</h3>
+        <p>The developer does <strong>not</strong> operate a backend server to collect or store user data. All network traffic uses <strong>HTTPS</strong> (<code>usesCleartextTraffic="false"</code>):</p>
+        <ul>
+          <li><strong>Link resolution and media downloads:</strong> when you paste or share a public URL, the app connects over HTTPS to the requested media host or external third-party resolution APIs to fetch metadata and media streams, and downloads files/thumbnails from the returned CDNs. Those remote servers receive your connection IP address, standard HTTP headers, and the requested URL under their respective privacy policies.</li>
+          <li><strong>Google Play In-App Updates:</strong> checking for updates uses Google's official Play In-App Update library, governed by Google's Privacy Policy.</li>
+          <li><strong>Voluntary feedback:</strong> opens your own email client (<code>mailto:support@soluxmart.com</code>) with an editable draft containing category, message, optional contact email, app version, and basic device info (manufacturer, model, Android version). Nothing is sent automatically.</li>
+        </ul>
+
+        <h3>4. Android Permissions</h3>
+        <ul>
+          <li><strong><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>:</strong> link parsing, media downloads, and Wi-Fi-only checks.</li>
+          <li><strong><code>POST_NOTIFICATIONS</code>:</strong> download progress, completion, failure, and cancel actions.</li>
+          <li><strong><code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_DATA_SYNC</code>, <code>WAKE_LOCK</code>:</strong> background downloads via WorkManager with a visible notification.</li>
+          <li><strong><code>SYSTEM_ALERT_WINDOW</code>, <code>FOREGROUND_SERVICE_SPECIAL_USE</code>:</strong> optional floating shortcut only when explicitly enabled in Settings.</li>
+          <li><strong><code>SET_WALLPAPER</code>, <code>WRITE_SETTINGS</code>:</strong> only when you explicitly apply a downloaded image as wallpaper or audio as ringtone.</li>
+          <li><strong><code>WRITE_EXTERNAL_STORAGE</code> (Android 8–9 / API &le; 28 only):</strong> saving files to public media directories on legacy Android versions.</li>
+        </ul>
+
+        <h3>5. Data Deletion and User Control</h3>
+        <p>You can delete individual entries or clear completed items in <strong>History</strong>, erase all local app data in <strong>Android Settings → Apps → Vera Downloader → Storage → Clear data</strong>, or uninstall the app. To request deletion of any support email you sent us, contact <a href="mailto:support@soluxmart.com">support@soluxmart.com</a> or visit <a href="/support">Support &amp; Data Deletion</a>.</p>
+
+        <h3>6. Children's Privacy</h3>
+        <p>Vera Downloader is not directed to children under 13 and does not knowingly collect personal information from children.</p>
+
+        <h3>7. Changes to This Policy</h3>
+        <p>We may update this Privacy Policy from time to time. The latest revision date is displayed at the top of this page.</p>
+      </article>
+    </main>
+
+    <footer>
+      <p>Vera Downloader (<code>com.vera.downloader</code>) · Joao Salazar (SoluxMart) · <a href="mailto:support@soluxmart.com">support@soluxmart.com</a></p>
+    </footer>
+  </div>
+</body>
+</html>
