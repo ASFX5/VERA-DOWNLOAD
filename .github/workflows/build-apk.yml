@@ -7,77 +7,52 @@ permissions:
   contents: read
 concurrency:
   group: vera-apk-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
-  prepare:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    outputs:
-      sha: ${{ steps.source.outputs.sha }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - name: Import pinned upstream source and apply verified patch once
-        id: source
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ ! -f settings.gradle.kts ]]; then
-            test -f .vera/turbo.patch.xz.b64
-            work="$(mktemp -d)"
-            trap 'rm -rf "$work"' EXIT
-            base64 -d .vera/turbo.patch.xz.b64 | xz -dc > "$work/turbo.patch"
-            echo '020a68fe9c0eb715ccbd815b5dd69358da0fa65225fb3822b9036b30f86b1519  '"$work/turbo.patch" | sha256sum -c -
-            mkdir "$work/source"
-            curl --fail --silent --show-error --location --retry 3 https://codeload.github.com/JohnSalazar/vera-downloader/tar.gz/fb4e085fc7b62b2ab5a16b2e719a70f847aafb27 | tar -xz --strip-components=1 -C "$work/source"
-            (cd "$work/source"; git apply --check "$work/turbo.patch"; git apply "$work/turbo.patch")
-            mv "$work/source/.github/workflows/release-candidate.yml" "$work/source/docs/operations/upstream-release-candidate.yml"
-            rm -rf "$work/source/.github/workflows"
-            cp -a "$work/source/." .
-            chmod +x gradlew
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -A
-            git commit -m 'Import Vera 2.0 Turbo complete Android source'
-            git push origin HEAD:main
-          fi
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   build:
-    needs: prepare
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ needs.prepare.outputs.sha }}
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
       - name: Ensure Android SDK 36
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if [[ ! -x "$manager" ]]; then
+              manager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+            fi
+            test -x "$manager"
+            JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}" "$manager" 'platforms;android-36' 'build-tools;36.0.0'
+          fi
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
       - name: Tests and APK build
         run: |
           set -o pipefail
           python3 -B -m unittest discover -s tests
-          bash gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --console=plain 2>&1 | tee build-log.txt
+          bash gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon --console=plain --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' 2>&1 | tee build-log.txt
       - name: Verify installable APK
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/Vera-Turbo-2.0.0-debug.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs dist/Vera-Turbo-2.0.0-debug.apk
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Vera-Turbo-APK
           path: dist/
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: Vera-build-diagnostics
