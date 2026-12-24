@@ -2,7 +2,7 @@
 
 **Última atualização:** 9 de dezembro de 2026  
 **Aplicativo:** Media Link (`com.media.downloader`)  
-**Desenvolvedor / Controlador:** Joao Salazar (SoluxMart)  
+**Desenvolvedor / Controlador:** Vera  
 **Contato de privacidade e suporte:** [support@soluxmart.com](mailto:support@soluxmart.com)  
 **Página oficial:** https://media-link.soluxmart.com/privacy-policy
 
@@ -10,7 +10,7 @@
 
 ## 1. Visão geral e independência
 
-O **Media Link** é um aplicativo Android independente desenvolvido por **Joao Salazar (SoluxMart)** para analisar links de mídia públicos informados pelo usuário e salvar vídeos, imagens e áudios localmente no dispositivo.
+O **Media Link** é um aplicativo Android independente desenvolvido por **Vera** para analisar links de mídia públicos informados pelo usuário e salvar vídeos, imagens e áudios localmente no dispositivo.
 
 O Media Link **não possui vínculo, parceria, endosso ou afiliação** com nenhuma plataforma de vídeo, rede social ou marca de terceiros. O aplicativo **não exige criação de conta ou login**, **não exibe anúncios** e **não inclui SDKs de analytics, rastreamento publicitário ou telemetria**.
 
@@ -20,7 +20,7 @@ O Media Link **não possui vínculo, parceria, endosso ou afiliação** com nenh
 
 Todos os dados operacionais do aplicativo permanecem armazenados localmente no aparelho do usuário:
 
-- **Histórico de downloads (`vera.db`):** URL informada, rótulo da origem, título, autor/criador exibido na mídia, URL da miniatura, tipo de mídia (vídeo, áudio ou imagem), qualidade, tipo MIME, nome do arquivo, URI local no dispositivo, status/progresso, mensagens de erro e data/hora.
+- **Histórico de downloads (`media_link.db`):** URL informada, rótulo da origem, título, autor/criador exibido na mídia, URL da miniatura, tipo de mídia (vídeo, áudio ou imagem), qualidade, tipo MIME, nome do arquivo, URI local no dispositivo, status/progresso, mensagens de erro e data/hora.
 - **Preferências do app (`media_link_settings`):** idioma selecionado, tema (sistema, claro ou escuro), preferência de qualidade (HD ou Econômica), download somente via Wi-Fi, download automático ao receber links compartilhados e ativação do atalho flutuante opcional.
 - **Arquivos salvos:** gravados diretamente nas pastas de mídia do dispositivo (`Movies/Media Link`, `Pictures/Media Link` e `Music/Media Link`), utilizando arquivos temporários no cache interno apenas durante a transferência ou processamento local de áudio/vídeo.
 - **Área de transferência (Clipboard):** consultada **exclusivamente** quando você toca em **Colar** na tela inicial ou abre manualmente a janela do atalho flutuante opcional. O app não lê a área de transferência continuamente em segundo plano.
@@ -78,19 +78,19 @@ Esta Política de Privacidade pode ser atualizada periodicamente para refletir m
 
 **Last updated:** December 9, 2026  
 **App:** Media Link (`com.media.downloader`)  
-**Developer / Data Controller:** Joao Salazar (SoluxMart)  
+**Developer / Data Controller:** Vera  
 **Privacy & Support Contact:** [support@soluxmart.com](mailto:support@soluxmart.com)  
 **Official URL:** https://media-link.soluxmart.com/privacy-policy
 
 ## 1. Overview and Independence
 
-**Media Link** is an independent Android application developed by **Joao Salazar (SoluxMart)** that parses user-supplied public media links and saves videos, images, and audio locally on the device.
+**Media Link** is an independent Android application developed by **Vera** that parses user-supplied public media links and saves videos, images, and audio locally on the device.
 
 Media Link is **not affiliated with, endorsed by, or connected to** any third-party video platform, social network, or trademark owner. The app **requires no account or login**, **displays no ads**, and **contains no analytics, advertising, or crash-tracking SDKs**.
 
 ## 2. Data Stored Locally on Your Device
 
-- **Download history (`vera.db`):** source URL, origin label, title, author handle, thumbnail URL, media type, quality, MIME type, file name, local content URI, download status/progress, error messages, and timestamps.
+- **Download history (`media_link.db`):** source URL, origin label, title, author handle, thumbnail URL, media type, quality, MIME type, file name, local content URI, download status/progress, error messages, and timestamps.
 - **App preferences (`media_link_settings`):** language, theme, preferred quality, Wi-Fi-only toggle, auto-download toggle, and optional floating shortcut toggle.
 - **Downloaded media files:** stored locally in shared device storage (`Movies/Media Link`, `Pictures/Media Link`, `Music/Media Link`), with temporary processing files removed from app cache after completion.
 - **Clipboard:** read **only** when you explicitly tap **Paste** or open the optional floating shortcut window.
