@@ -16,7 +16,7 @@ INTENT: o app só aceita links HTTPS diretos; o usuário autorizou importação 
 - Persistir somente read grant; salvar referência DONE em uma única inserção SQLite.
 - Sem cópia, upload, download oculto, permissão ampla de armazenamento ou schema novo.
 - Evitar duplicata por URI; reimportação pode renovar acesso perdido.
-- Marcação explícita LOCAL diferencia originais de arquivos baixados pelo Vera.
+- Marcação explícita LOCAL diferencia originais de arquivos baixados pelo Media Link.
 - Excluir/limpar importados remove só histórico e libera read grant se não houver outra
   referência. Nunca chamar delete no provider original importado.
 - Erros de provider/permissão são localizados, sem gravar importação incompleta.

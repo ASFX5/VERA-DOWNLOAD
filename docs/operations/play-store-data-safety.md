@@ -21,9 +21,9 @@ A pasta estática `site/` já está pronta no repositório com:
 - `site/_headers` → cabeçalhos de segurança HTTP
 
 ### Passo a passo (100% gratuito, sem afetar o site principal `soluxmart.com`)
-1. Faça **commit e push** dos arquivos novos (`site/`, `PRIVACY_POLICY.md`, etc.) para a branch `main` de `JohnSalazar/vera-downloader`.
+1. Faça **commit e push** dos arquivos novos (`site/`, `PRIVACY_POLICY.md`, etc.) para a branch `main` de `ASFX5/MEDIA-LINK`.
 2. Acesse o painel da **Cloudflare** (`https://dash.cloudflare.com`) → menu lateral **Workers & Pages** → **Create** → aba **Pages** → **Connect to Git**.
-3. Selecione o repositório **`JohnSalazar/vera-downloader`** e clique em **Begin setup**.
+3. Selecione o repositório **`ASFX5/MEDIA-LINK`** e clique em **Begin setup**.
 4. Configure exatamente assim:
    - **Project name:** `vera-downloader-site`
    - **Production branch:** `main`

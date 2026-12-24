@@ -46,7 +46,7 @@ TWINS: searched seis frases dos passos, campos sem tradução, record.platform/r
 | Cobertura de ramos | MediaAccess153/172; Core26/32; Parsers13/16; total192/220 =87,3% |
 | UI em inglês | Home e ajuda: seis passos comparados aos catálogos; preview, ações e descrições acessíveis observados |
 | UI em português | Troca de idioma aplicada; três passos da ajuda comparados exatamente ao catálogo em runtime; configurações e política observadas |
-| Transferência real | HEAD/preview e download de screens/home.png do próprio repositório; MediaStore registrou PNG de62.445bytes em Pictures/Vera Downloader; Histórico marcou concluído |
+| Transferência real | HEAD/preview e download de screens/home.png do próprio repositório; MediaStore registrou PNG de62.445bytes em Pictures/Media Link; Histórico marcou concluído |
 | APK final | Os30 catálogos dentro do APK foram comparados ao código-fonte; todos iguais, incluindo tema Light. Atualização do APK no AVD preservou registro concluído, arquivo e idioma pt-BR; cards finais exibiram host e PNG, sem UNKNOWN |
 | Segurança | Rafael revisou origens, redirects, DNS, worker legado, thumbnails e texto de privacidade; nenhum novo bypass concreto encontrado no fluxo ativo |
 | Integridade | git diff --check sem erros; sem commit, push ou publicação |
@@ -107,13 +107,13 @@ pode legitimamente ser igual em português e espanhol, sem indicar tradução au
 7. Blocklist/MIME/declaração não comprovam licença, não detectam todos os proxies e não
    tornam lícito um arquivo ilícito re-hospedado. Backups históricos não foram apagados;
    transferência por fabricantes tem comportamento que requer validação própria.
-8. AVD próprio Vera_Authorized_API35 encerrado após QA. O log confirmou rejeição de
+8. AVD próprio MediaLink_Authorized_API35 encerrado após QA. O log confirmou rejeição de
    angle_indirect e seleção automática GoogleSwiftShader; testes foram funcionais,
    sem benchmark ou alegação de aceleração gráfica por hardware.
 9. A revisão automática rejeitou comandos combinados de limpeza e a exclusão de arquivos
    do AVD com “blocked by policy”, sem razão mais específica. Separar as verificações
    de leitura e o encerramento permitiu concluir essas partes. Permanecem arquivos do
-   AVD em D:\AndroidAvd\Vera_Authorized_API35.avd e respectivo .ini; o emulador está
+   AVD em D:\AndroidAvd\MediaLink_Authorized_API35.avd e respectivo .ini; o emulador está
    parado. Cache Python de teste permanece ignorado no projeto. Não tentamos contornar
    o bloqueio de exclusão por outra ferramenta.
 

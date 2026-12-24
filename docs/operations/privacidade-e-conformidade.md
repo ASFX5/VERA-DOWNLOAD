@@ -64,14 +64,14 @@ antes de reter somente permissão READ. O SQLite guarda referência, nome, tipo,
 quando disponível e status concluído na mesma inserção. Não copia nem envia o arquivo.
 O provedor selecionado, incluindo serviços de nuvem, pode ter seu próprio tráfego e regras.
 
-Registro LOCAL diferencia originais importados das cópias baixadas pelo Vera. Excluir ou
+Registro LOCAL diferencia originais importados das cópias baixadas pelo Media Link. Excluir ou
 limpar registros LOCAL não chama delete no provider: remove histórico e tenta liberar
 read grant quando não há outra referência ao mesmo URI. Falha de DB ao importar tenta
 liberar apenas grant adquirido nessa operação, preservando permissões anteriores.
 Snapshot do grant, deduplicação, inserção, remoção e revogação usam o mesmo lock, evitando
 que remoção concorrente revogue acesso de uma referência recém-criada.
 
-Atalhos constantes HTTPS abrem os serviços oficiais por ação explícita. O Vera não
+Atalhos constantes HTTPS abrem os serviços oficiais por ação explícita. O Media Link não
 intercepta login/senha/cookies, não implementa OAuth fictício e mantém bloqueada a
 extração remota anterior. A matriz de APIs/eligibilidade está em
 [integrações oficiais](../specs/integracoes-oficiais.md). Importar um arquivo não comprova
