@@ -6,10 +6,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'app/src/main/assets/i18n'
-JAVA = ROOT / 'app/src/main/java/com/vera/downloader'
+JAVA = ROOT / 'app/src/main/java/com/media/downloader'
 PORTUGUESE = {
     '__how_step_1': 'Abra o app do vídeo e toque em Compartilhar.',
-    '__how_step_2': 'Toque em Copiar link e volte ao Vera.',
+    '__how_step_2': 'Toque em Copiar link e volte ao Media Link.',
     '__how_step_3': 'Cole, toque em Analisar e escolha o formato.',
     '__home_step_1': 'Copie o link no app do vídeo ou use Compartilhar.',
     '__home_step_2': 'Cole aqui e toque em Analisar.',
@@ -17,7 +17,7 @@ PORTUGUESE = {
 }
 ENGLISH = {
     '__how_step_1': 'Open the video app and tap Share.',
-    '__how_step_2': 'Tap Copy link and return to Vera.',
+    '__how_step_2': 'Tap Copy link and return to Media Link.',
     '__how_step_3': 'Paste, tap Analyze and choose the format.',
     '__home_step_1': 'Copy the link in the video app or use Share.',
     '__home_step_2': 'Paste here and tap Analyze.',
