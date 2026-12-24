@@ -2,7 +2,7 @@ pluginManagement {
     repositories {
         google()
         // Google's public Maven Central mirror avoids runner-wide Central rate limits.
-        if (System.getenv("VERA_CI_CENTRAL_MIRROR") == "1") {
+        if (System.getenv("MEDIA_LINK_CI_CENTRAL_MIRROR") == "1") {
             maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         }
         mavenCentral()
@@ -15,12 +15,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         // Google's public Maven Central mirror avoids runner-wide Central rate limits.
-        if (System.getenv("VERA_CI_CENTRAL_MIRROR") == "1") {
+        if (System.getenv("MEDIA_LINK_CI_CENTRAL_MIRROR") == "1") {
             maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         }
         mavenCentral()
     }
 }
 
-rootProject.name = "VeraDownloader"
+rootProject.name = "MediaLink"
 include(":app")

@@ -1,4 +1,4 @@
-name: Build Vera Turbo APK
+name: Build Media Link APK
 on:
   workflow_dispatch:
   push:
@@ -6,14 +6,14 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: vera-apk-${{ github.ref }}
+  group: media-link-apk-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      VERA_CI_CENTRAL_MIRROR: '1'
+      MEDIA_LINK_CI_CENTRAL_MIRROR: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -47,18 +47,18 @@ jobs:
       - name: Verify installable APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/Vera-Turbo-2.1.0-debug.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs dist/Vera-Turbo-2.1.0-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Media-Link-Turbo-2.1.0-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs dist/Media-Link-Turbo-2.1.0-debug.apk
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: Vera-Turbo-APK
+          name: Media-Link-Turbo-APK
           path: dist/
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: Vera-build-diagnostics
+          name: Media-Link-build-diagnostics
           path: |
             build-log.txt
             app/build/reports/lint-results-debug.*

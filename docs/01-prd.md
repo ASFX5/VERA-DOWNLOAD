@@ -1,4 +1,4 @@
-# Vera Downloader — escopo final
+# Media Link — escopo final
 
 Estado em05/11/2026: versão1.0.1/code3, fluxo original restaurado e seis passos traduzidos.
 O usuário confirmou funcionamento e traduções e solicitou encerramento do projeto.
