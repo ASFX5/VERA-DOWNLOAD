@@ -50,7 +50,7 @@ data class EnqueueResult(val id: Long, val state: EnqueueState)
 
 object Downloads {
     fun cancel(context: Context, id: Long) {
-        WorkManager.getInstance(context).cancelUniqueWork("vera-dl-$id")
+        WorkManager.getInstance(context).cancelUniqueWork("media-link-dl-$id")
     }
 
     fun enqueue(context: Context, result: ParseResult, item: MediaItem): EnqueueResult {
@@ -104,10 +104,10 @@ object Downloads {
         val request = OneTimeWorkRequestBuilder<DownloadWorker>()
             .setInputData(data)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(network).build())
-            .addTag("vera-download")
+            .addTag("media-link-download")
             .build()
         WorkManager.getInstance(context)
-            .enqueueUniqueWork("vera-dl-$id", ExistingWorkPolicy.KEEP, request)
+            .enqueueUniqueWork("media-link-dl-$id", ExistingWorkPolicy.KEEP, request)
         return EnqueueResult(id, EnqueueState.NEW)
     }
 
@@ -136,7 +136,7 @@ class DownloadWorker(
         val audioUrl = inputData.getString("audioUrl")?.takeIf { it.isNotBlank() }
         val mime = inputData.getString("mime") ?: "application/octet-stream"
         val kind = inputData.getString("kind") ?: MediaKind.VIDEO.name
-        val fileName = inputData.getString("fileName") ?: "vera_${System.currentTimeMillis()}"
+        val fileName = inputData.getString("fileName") ?: "media_link_${System.currentTimeMillis()}"
         val title = inputData.getString("title") ?: "Download"
         val headers = parseHeaders(inputData.getString("headers"))
         val totalHint = inputData.getLong("size", 0L)
@@ -149,13 +149,13 @@ class DownloadWorker(
         }.getOrDefault(emptyList())
 
         setForeground(foreground(0, totalHint, title))
-        val videoFile = File(applicationContext.cacheDir, "vera_${id}_v.tmp")
+        val videoFile = File(applicationContext.cacheDir, "media_link_${id}_v.tmp")
         val tempFiles = mutableListOf(videoFile)
         return try {
             val finalFile: File
             if (extractAudio) {
                 downloadTo(id, url, headers, videoFile, totalHint, title, 0L) {}
-                val audioFile = File(applicationContext.cacheDir, "vera_${id}_audio.m4a").also { tempFiles += it }
+                val audioFile = File(applicationContext.cacheDir, "media_link_${id}_audio.m4a").also { tempFiles += it }
                 if (!AudioExtractor.extract(videoFile, audioFile) &&
                     !AudioTranscoder.toAac(videoFile, audioFile)
                 ) {
@@ -163,11 +163,11 @@ class DownloadWorker(
                 }
                 finalFile = audioFile
             } else if (slideshowImages.isNotEmpty()) {
-                val audioFile = File(applicationContext.cacheDir, "vera_${id}_a.tmp").also { tempFiles += it }
+                val audioFile = File(applicationContext.cacheDir, "media_link_${id}_a.tmp").also { tempFiles += it }
                 if (url.isNotBlank()) {
                     downloadTo(id, url, headers, audioFile, 0L, title, 0L) {}
                 }
-                val output = File(applicationContext.cacheDir, "vera_${id}_slideshow.mp4").also { tempFiles += it }
+                val output = File(applicationContext.cacheDir, "media_link_${id}_slideshow.mp4").also { tempFiles += it }
                 val built = SlideshowBuilder.build(
                     applicationContext,
                     slideshowImages,
@@ -187,7 +187,7 @@ class DownloadWorker(
                     downloadTo(id, url, headers, videoFile, totalHint, title, 0L) {}
                     finalFile = videoFile
                 } else {
-                    val audioFile = File(applicationContext.cacheDir, "vera_${id}_a.tmp").also { tempFiles += it }
+                    val audioFile = File(applicationContext.cacheDir, "media_link_${id}_a.tmp").also { tempFiles += it }
                     val combined = TrackProgress(totalHint)
                     val mutex = Mutex()
                     coroutineScope {
@@ -210,7 +210,7 @@ class DownloadWorker(
                     }
                     val actualTotal = videoFile.length() + audioFile.length()
                     report(id, actualTotal, actualTotal, title, force = true)
-                    val muxed = File(applicationContext.cacheDir, "vera_${id}_mux.mp4").also { tempFiles += it }
+                    val muxed = File(applicationContext.cacheDir, "media_link_${id}_mux.mp4").also { tempFiles += it }
                     if (!Mp4Remuxer.remux(videoFile, audioFile, muxed)) {
                         throw IOException("Não foi possível extrair o áudio deste vídeo")
                     }

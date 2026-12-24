@@ -93,7 +93,7 @@ object DownloadRules {
     }
 }
 
-class HistoryDb(context: Context) : SQLiteOpenHelper(context, "vera.db", null, 2) {
+class HistoryDb(context: Context) : SQLiteOpenHelper(context, "media_link.db", null, 2) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """

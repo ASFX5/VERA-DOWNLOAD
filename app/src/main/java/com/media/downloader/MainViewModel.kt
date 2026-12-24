@@ -239,7 +239,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 "Conheça o Media Link: baixe vídeos do TikTok, YouTube, Instagram e Facebook."
             )
         }
-        val chooser = Intent.createChooser(send, "Recomendar o Vera")
+        val chooser = Intent.createChooser(send, "Recomendar o Media Link")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { getApplication<Application>().startActivity(chooser) }
     }

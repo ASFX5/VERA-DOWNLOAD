@@ -152,7 +152,7 @@ object AudioTranscoder {
             if (started) muxer.stop()
             output.length() > 0
         } catch (throwable: Throwable) {
-            Log.e("VeraAudio", "Falha ao converter áudio para AAC", throwable)
+            Log.e("MediaLinkAudio", "Falha ao converter áudio para AAC", throwable)
             output.delete()
             false
         } finally {

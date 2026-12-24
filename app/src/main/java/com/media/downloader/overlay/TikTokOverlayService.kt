@@ -79,7 +79,7 @@ class TikTokOverlayService : Service() {
         )
         return NotificationCompat.Builder(this, MediaLinkApp.CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(tr("Vera ativo"))
+            .setContentTitle(tr("Media Link ativo"))
             .setContentText(tr("Toque na bolha para baixar sem sair do TikTok"))
             .setContentIntent(pending)
             .setOngoing(true)

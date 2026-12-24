@@ -165,9 +165,9 @@ import com.media.downloader.core.Platform
 import com.media.downloader.data.DownloadRecord
 import com.media.downloader.data.DownloadRules
 import com.media.downloader.data.Status
-import com.media.downloader.ui.theme.VeraCyan
-import com.media.downloader.ui.theme.VeraPink
-import com.media.downloader.ui.theme.VeraPurple
+import com.media.downloader.ui.theme.MediaLinkCyan
+import com.media.downloader.ui.theme.MediaLinkMint
+import com.media.downloader.ui.theme.MediaLinkGreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -211,7 +211,7 @@ fun MediaLinkRoot(vm: MainViewModel) {
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
-                VeraTopBar(
+                MediaLinkTopBar(
                     screen = state.screen,
                     vm = vm,
                     onMenu = { scope.launch { drawerState.open() } }
@@ -219,7 +219,7 @@ fun MediaLinkRoot(vm: MainViewModel) {
             },
             bottomBar = {
                 if (!wide && state.screen in listOf(Screen.Home, Screen.History, Screen.Settings)) {
-                    VeraBottomBar(
+                    MediaLinkBottomBar(
                         screen = state.screen,
                         running = state.history.count { it.isRunning },
                         vm = vm
@@ -235,7 +235,7 @@ fun MediaLinkRoot(vm: MainViewModel) {
             ) {
                 Row(Modifier.fillMaxSize()) {
                 if (wide && state.screen in listOf(Screen.Home, Screen.History, Screen.Settings)) {
-                    VeraRail(state.screen, vm)
+                    MediaLinkRail(state.screen, vm)
                 }
                 Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 Box(Modifier.widthIn(max = 860.dp).fillMaxSize()) {
@@ -276,7 +276,7 @@ fun MediaLinkRoot(vm: MainViewModel) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun VeraTopBar(screen: Screen, vm: MainViewModel, onMenu: () -> Unit) {
+private fun MediaLinkTopBar(screen: Screen, vm: MainViewModel, onMenu: () -> Unit) {
     val main = screen in listOf(Screen.Home, Screen.History, Screen.Settings)
     val language = LocalLang.current
     TopAppBar(
@@ -287,7 +287,7 @@ private fun VeraTopBar(screen: Screen, vm: MainViewModel, onMenu: () -> Unit) {
                         Icon(Icons.Filled.Download, null, tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(8.dp).size(20.dp))
                     }
-                    Text("Vera", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Media Link", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text("TURBO", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                 }
             } else {
@@ -295,10 +295,10 @@ private fun VeraTopBar(screen: Screen, vm: MainViewModel, onMenu: () -> Unit) {
                     Screen.Preview -> "Prévia"
                     Screen.History -> "Downloads"
                     Screen.Settings -> "Ajustes"
-                    Screen.Vip -> "Vera VIP"
+                    Screen.Vip -> "Media Link VIP"
                     Screen.HowTo -> "Como baixar"
                     Screen.Feedback -> "Enviar feedback"
-                    else -> "Vera"
+                    else -> "Media Link"
                 }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             }
         },
@@ -317,7 +317,7 @@ private fun VeraTopBar(screen: Screen, vm: MainViewModel, onMenu: () -> Unit) {
 }
 
 @Composable
-private fun VeraBottomBar(screen: Screen, running: Int, vm: MainViewModel) {
+private fun MediaLinkBottomBar(screen: Screen, running: Int, vm: MainViewModel) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Column {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
@@ -343,7 +343,7 @@ private fun VeraBottomBar(screen: Screen, running: Int, vm: MainViewModel) {
 }
 
 @Composable
-private fun VeraRail(screen: Screen, vm: MainViewModel) {
+private fun MediaLinkRail(screen: Screen, vm: MainViewModel) {
     NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
         NavigationRailItem(selected = screen == Screen.Home, onClick = { vm.go(Screen.Home) },
             icon = { Icon(Icons.Filled.Home, null) }, label = { Text("Início") })
@@ -370,7 +370,7 @@ private fun DrawerContent(state: UiState, vm: MainViewModel, onClose: () -> Unit
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Vera", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Media Link", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text("TURBO", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                 }
                 IconButton(onClick = onClose) { Icon(Icons.Filled.Close, I18n.translate(language, "Fechar")) }
@@ -416,7 +416,7 @@ private fun VipDrawerCard(onClick: () -> Unit) {
         Box(
             Modifier
                 .background(
-                    Brush.horizontalGradient(listOf(Color(0xFF5B5BF0), VeraPurple))
+                    Brush.horizontalGradient(listOf(Color(0xFF5B5BF0), MediaLinkGreen))
                 )
                 .padding(16.dp)
         ) {
@@ -753,7 +753,7 @@ private fun VipBanner(vm: MainViewModel) {
     ) {
         Box(
             Modifier
-                .background(Brush.horizontalGradient(listOf(VeraPink, VeraPurple)))
+                .background(Brush.horizontalGradient(listOf(MediaLinkMint, MediaLinkGreen)))
                 .padding(18.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -766,7 +766,7 @@ private fun VipBanner(vm: MainViewModel) {
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Vera VIP",
+                        "Media Link VIP",
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp
@@ -802,10 +802,10 @@ private fun StepRow(number: String, text: String) {
             Modifier
                 .size(28.dp)
                 .clip(CircleShape)
-                .background(VeraPink.copy(alpha = 0.15f)),
+                .background(MediaLinkMint.copy(alpha = 0.15f)),
             contentAlignment = Alignment.Center
         ) {
-            Text(number, color = VeraPink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(number, color = MediaLinkMint, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
         Spacer(Modifier.width(10.dp))
         Text(text, style = MaterialTheme.typography.bodySmall)
@@ -1076,7 +1076,7 @@ private fun CoverCard(result: ParseResult) {
                 .aspectRatio(16f / 9f)
                 .background(
                     Brush.linearGradient(
-                        listOf(VeraPink.copy(alpha = 0.8f), VeraPurple.copy(alpha = 0.9f))
+                        listOf(MediaLinkMint.copy(alpha = 0.8f), MediaLinkGreen.copy(alpha = 0.9f))
                     )
                 )
         ) {
@@ -1383,7 +1383,7 @@ private fun HistoryScreen(state: UiState, vm: MainViewModel) {
             Spacer(Modifier.height(16.dp))
             Text("Nenhum download ainda", fontWeight = FontWeight.Bold)
             Text(
-                "Compartilhe um link de vídeo com o Vera ou cole na tela inicial.",
+                "Compartilhe um link de vídeo com o Media Link ou cole na tela inicial.",
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
@@ -1626,7 +1626,7 @@ private fun StatusPill(record: DownloadRecord) {
     val (text, color) = when (record.status) {
         Status.DONE -> "Pronto" to Color(0xFF2E9E5B)
         Status.ERROR -> "Erro" to MaterialTheme.colorScheme.error
-        Status.RUNNING -> "Baixando" to VeraPink
+        Status.RUNNING -> "Baixando" to MediaLinkMint
         else -> "Na fila" to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.14f)) {
@@ -2071,13 +2071,13 @@ private fun AccountCard(premium: Boolean, vm: MainViewModel) {
             Icon(
                 Icons.Filled.WorkspacePremium,
                 null,
-                tint = if (premium) VeraPink else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (premium) MediaLinkMint else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(32.dp)
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (premium) "Vera VIP ativo" else "Plano gratuito",
+                    if (premium) "Media Link VIP ativo" else "Plano gratuito",
                     fontWeight = FontWeight.Bold
                 )
                 Text(
@@ -2133,10 +2133,10 @@ private fun VipScreen(state: UiState, vm: MainViewModel) {
         Icon(
             Icons.Filled.WorkspacePremium,
             null,
-            tint = VeraPink,
+            tint = MediaLinkMint,
             modifier = Modifier.size(72.dp)
         )
-        Text("Vera VIP", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+        Text("Media Link VIP", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
         Text(
             "Apoie o projeto e desbloqueie a experiência completa.",
             textAlign = TextAlign.Center,
@@ -2223,14 +2223,14 @@ private fun PlanCard(
             Icon(
                 if (selected) Icons.Filled.Star else Icons.Filled.Lock,
                 null,
-                tint = if (selected) VeraPink else MaterialTheme.colorScheme.onSurfaceVariant
+                tint = if (selected) MediaLinkMint else MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.Bold)
                 Text(period, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(price, fontWeight = FontWeight.Bold, color = VeraPink)
+            Text(price, fontWeight = FontWeight.Bold, color = MediaLinkMint)
         }
     }
 }

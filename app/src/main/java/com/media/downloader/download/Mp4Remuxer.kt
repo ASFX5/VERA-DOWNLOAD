@@ -33,7 +33,7 @@ object Mp4Remuxer {
                 runCatching { probe.release() }
             }
             if (probeMime != null && probeMime != MediaFormat.MIMETYPE_AUDIO_AAC) {
-                val aac = File(audio.parentFile, "vera_aac_${System.nanoTime()}.m4a")
+                val aac = File(audio.parentFile, "media_link_aac_${System.nanoTime()}.m4a")
                 if (AudioTranscoder.toAac(audio, aac)) {
                     transcoded = aac
                     audioSource = aac
@@ -48,7 +48,7 @@ object Mp4Remuxer {
             val videoFormat = videoExtractor.getTrackFormat(videoTrack)
             val rawAudioFormat = audioExtractor.getTrackFormat(audioTrack)
             val audioFormat = normalizeAudioFormat(rawAudioFormat)
-            Log.d("VeraMuxer", "video=$videoFormat audio=$rawAudioFormat normalized=$audioFormat")
+            Log.d("MediaLinkMuxer", "video=$videoFormat audio=$rawAudioFormat normalized=$audioFormat")
             muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             val videoOut = muxer.addTrack(videoFormat)
             val audioOut = muxer.addTrack(audioFormat)
@@ -60,7 +60,7 @@ object Mp4Remuxer {
             muxer.stop()
             success = output.length() > 0
         } catch (throwable: Throwable) {
-            Log.e("VeraMuxer", "Falha ao remuxar", throwable)
+            Log.e("MediaLinkMuxer", "Falha ao remuxar", throwable)
             success = false
             output.delete()
         } finally {

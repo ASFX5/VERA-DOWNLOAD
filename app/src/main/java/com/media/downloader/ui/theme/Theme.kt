@@ -22,12 +22,12 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.media.downloader.R
 
-val VeraPink = Color(0xFF70E3C2)
-val VeraCyan = Color(0xFF70E3C2)
-val VeraPurple = Color(0xFF238F77)
+val MediaLinkMint = Color(0xFF70E3C2)
+val MediaLinkCyan = Color(0xFF70E3C2)
+val MediaLinkGreen = Color(0xFF238F77)
 
 private val DarkColors = darkColorScheme(
-    primary = VeraPink, onPrimary = Color(0xFF09251D),
+    primary = MediaLinkMint, onPrimary = Color(0xFF09251D),
     primaryContainer = Color(0xFF17392F), onPrimaryContainer = Color(0xFFB5F7E1),
     secondary = Color(0xFF9AC9BB), onSecondary = Color(0xFF153329),
     secondaryContainer = Color(0xFF203B34), onSecondaryContainer = Color(0xFFC8EFE1),
@@ -53,13 +53,13 @@ private val LightColors = lightColorScheme(
     error = Color(0xFFB3261E)
 )
 
-private val VeraShapes = Shapes(
+private val MediaLinkShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(24.dp)
 )
 
-private fun veraTypography(arabic: Boolean): Typography {
+private fun mediaLinkTypography(arabic: Boolean): Typography {
     val family = if (arabic) FontFamily(
         Font(R.font.noto_arabic_regular, FontWeight.Normal),
         Font(R.font.noto_arabic_bold, FontWeight.Bold)
@@ -88,7 +88,7 @@ fun MediaLinkTheme(theme: String, language: String = "en", content: @Composable 
         else -> isSystemInDarkTheme()
     }
     val view = LocalView.current
-    val typography = remember(language) { veraTypography(language in setOf("ar", "fa", "ur")) }
+    val typography = remember(language) { mediaLinkTypography(language in setOf("ar", "fa", "ur")) }
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
@@ -99,5 +99,5 @@ fun MediaLinkTheme(theme: String, language: String = "en", content: @Composable 
         }
     }
     MaterialTheme(colorScheme = if (dark) DarkColors else LightColors,
-        typography = typography, shapes = VeraShapes, content = content)
+        typography = typography, shapes = MediaLinkShapes, content = content)
 }
