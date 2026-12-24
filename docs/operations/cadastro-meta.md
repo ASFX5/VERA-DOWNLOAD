@@ -6,7 +6,7 @@ Roteiro preparado em 04/11/2026. Caminho escolhido: **Instagram API com Facebook
 Login**, conta profissional vinculada a uma Página. Não misturar com Instagram Login:
 é outro fluxo, com escopos diferentes.
 
-Este roteiro prepara cadastro e teste. Não habilita downloads no Vera nem comprova
+Este roteiro prepara cadastro e teste. Não habilita downloads no Media Link nem comprova
 licença de exportação. O app atual ainda não possui integração OAuth Meta.
 
 ## 1. Preparar conta e Página
@@ -41,7 +41,7 @@ Não criar outra Página ou desfazer vínculos como tentativa automática.
 1. Abra [Meta for Developers](https://developers.facebook.com/) e conclua o cadastro
    de desenvolvedor solicitado pelo próprio painel.
 2. Em **Meus aplicativos / My Apps**, procure **Criar aplicativo / Create App**.
-3. Nome sugerido: **Vera Downloader**. Informe e-mail de contato que você acompanha.
+3. Nome sugerido: **Media Link**. Informe e-mail de contato que você acompanha.
 4. Escolha o caso de uso/produto que disponibilize **Instagram API com Facebook
    Login**. Se o assistente oferecer **Other / Outro > Business / Empresa**, confira
    que essa combinação disponibiliza a API antes de concluir. Não escolher WhatsApp,
@@ -72,7 +72,7 @@ diferentes, conferir essas opções antes de recriar o aplicativo.
 
 Na área de permissões do produto/caso de uso, procurar estes escopos:
 
-| Permissão | Finalidade prevista no Vera |
+| Permissão | Finalidade prevista no Media Link |
 | --- | --- |
 | `pages_show_list` | Permitir selecionar a Página administrada pelo usuário |
 | `pages_read_engagement` | Ler os dados da Página necessários ao fluxo e validar o ativo selecionado |
@@ -90,7 +90,7 @@ OAuth pelo usuário é uma etapa separada da aprovação da permissão para o ap
 
 ## 6. Validar tecnicamente antes da revisão pública
 
-Esta etapa ainda depende de implementação no Vera ou de um teste técnico controlado:
+Esta etapa ainda depende de implementação no Media Link ou de um teste técnico controlado:
 
 1. Fazer login oficial com seu usuário de teste e consentimento mínimo.
 2. Confirmar que a API retorna a Página esperada e a conta Instagram vinculada.
@@ -115,7 +115,7 @@ e recursos**, ou equivalente do caso de uso:
    Não presumir que um app de teste tem os mesmos requisitos de um serviço público.
 3. Preparar justificativa individual para cada permissão realmente usada.
 4. Gravar demonstração real: login, consentimento, seleção da Página, conta vinculada,
-   leitura de mídia própria e uso dentro do Vera. Mostrar remoção/desconexão quando
+   leitura de mídia própria e uso dentro do Media Link. Mostrar remoção/desconexão quando
    implementadas. Não demonstrar funcionalidade que ainda não existe.
 5. Fornecer instruções reproduzíveis e acesso de revisão pelo mecanismo oficial
    indicado pela Meta; não compartilhar sua senha pessoal.

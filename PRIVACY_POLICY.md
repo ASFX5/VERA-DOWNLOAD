@@ -1,18 +1,18 @@
-# Política de Privacidade — Vera Downloader
+# Política de Privacidade — Media Link
 
 **Última atualização:** 9 de dezembro de 2026  
-**Aplicativo:** Vera Downloader (`com.vera.downloader`)  
-**Desenvolvedor / Controlador:** Joao Salazar (SoluxMart)  
+**Aplicativo:** Media Link (`com.media.downloader`)  
+**Desenvolvedor / Controlador:** Vera  
 **Contato de privacidade e suporte:** [support@soluxmart.com](mailto:support@soluxmart.com)  
-**Página oficial:** https://vera-downloader.soluxmart.com/privacy-policy
+**Página oficial:** https://media-link.soluxmart.com/privacy-policy
 
 ---
 
 ## 1. Visão geral e independência
 
-O **Vera Downloader** é um aplicativo Android independente desenvolvido por **Joao Salazar (SoluxMart)** para analisar links de mídia públicos informados pelo usuário e salvar vídeos, imagens e áudios localmente no dispositivo.
+O **Media Link** é um aplicativo Android independente desenvolvido por **Vera** para analisar links de mídia públicos informados pelo usuário e salvar vídeos, imagens e áudios localmente no dispositivo.
 
-O Vera Downloader **não possui vínculo, parceria, endosso ou afiliação** com nenhuma plataforma de vídeo, rede social ou marca de terceiros. O aplicativo **não exige criação de conta ou login**, **não exibe anúncios** e **não inclui SDKs de analytics, rastreamento publicitário ou telemetria**.
+O Media Link **não possui vínculo, parceria, endosso ou afiliação** com nenhuma plataforma de vídeo, rede social ou marca de terceiros. O aplicativo **não exige criação de conta ou login**, **não exibe anúncios** e **não inclui SDKs de analytics, rastreamento publicitário ou telemetria**.
 
 ---
 
@@ -20,9 +20,9 @@ O Vera Downloader **não possui vínculo, parceria, endosso ou afiliação** com
 
 Todos os dados operacionais do aplicativo permanecem armazenados localmente no aparelho do usuário:
 
-- **Histórico de downloads (`vera.db`):** URL informada, rótulo da origem, título, autor/criador exibido na mídia, URL da miniatura, tipo de mídia (vídeo, áudio ou imagem), qualidade, tipo MIME, nome do arquivo, URI local no dispositivo, status/progresso, mensagens de erro e data/hora.
-- **Preferências do app (`vera_settings`):** idioma selecionado, tema (sistema, claro ou escuro), preferência de qualidade (HD ou Econômica), download somente via Wi-Fi, download automático ao receber links compartilhados e ativação do atalho flutuante opcional.
-- **Arquivos salvos:** gravados diretamente nas pastas de mídia do dispositivo (`Movies/Vera Downloader`, `Pictures/Vera Downloader` e `Music/Vera Downloader`), utilizando arquivos temporários no cache interno apenas durante a transferência ou processamento local de áudio/vídeo.
+- **Histórico de downloads (`media_link.db`):** URL informada, rótulo da origem, título, autor/criador exibido na mídia, URL da miniatura, tipo de mídia (vídeo, áudio ou imagem), qualidade, tipo MIME, nome do arquivo, URI local no dispositivo, status/progresso, mensagens de erro e data/hora.
+- **Preferências do app (`media_link_settings`):** idioma selecionado, tema (sistema, claro ou escuro), preferência de qualidade (HD ou Econômica), download somente via Wi-Fi, download automático ao receber links compartilhados e ativação do atalho flutuante opcional.
+- **Arquivos salvos:** gravados diretamente nas pastas de mídia do dispositivo (`Movies/Media Link`, `Pictures/Media Link` e `Music/Media Link`), utilizando arquivos temporários no cache interno apenas durante a transferência ou processamento local de áudio/vídeo.
 - **Área de transferência (Clipboard):** consultada **exclusivamente** quando você toca em **Colar** na tela inicial ou abre manualmente a janela do atalho flutuante opcional. O app não lê a área de transferência continuamente em segundo plano.
 
 O aplicativo mantém `android:allowBackup="true"` no manifesto Android; caso o backup automático do sistema operacional esteja habilitado no seu aparelho, o próprio Android pode incluir o banco local e as preferências no backup da sua conta do dispositivo.
@@ -57,14 +57,14 @@ Você tem controle total sobre seus dados:
 
 - **Excluir um item:** toque no ícone de lixeira no **Histórico** para remover o registro e o arquivo baixado (referências legadas marcadas como `LOCAL` removem apenas o item do histórico sem apagar o arquivo original).
 - **Limpar concluídos:** use **Limpar concluídos** na tela de **Histórico**.
-- **Apagar todos os dados locais:** acesse **Configurações do Android → Apps → Vera Downloader → Armazenamento → Limpar dados** ou desinstale o aplicativo.
-- **Solicitações de exclusão ou direitos LGPD (Lei nº 13.709/2018):** caso tenha enviado e-mail de suporte/feedback e deseje exclusão ou esclarecimentos sobre seus dados, escreva para **[support@soluxmart.com](mailto:support@soluxmart.com)** (mais detalhes em https://vera-downloader.soluxmart.com/support).
+- **Apagar todos os dados locais:** acesse **Configurações do Android → Apps → Media Link → Armazenamento → Limpar dados** ou desinstale o aplicativo.
+- **Solicitações de exclusão ou direitos LGPD (Lei nº 13.709/2018):** caso tenha enviado e-mail de suporte/feedback e deseje exclusão ou esclarecimentos sobre seus dados, escreva para **[support@soluxmart.com](mailto:support@soluxmart.com)** (mais detalhes em https://media-link.soluxmart.com/support).
 
 ---
 
 ## 6. Privacidade de crianças
 
-O Vera Downloader não é direcionado a menores de 13 anos e não coleta intencionalmente dados pessoais de crianças.
+O Media Link não é direcionado a menores de 13 anos e não coleta intencionalmente dados pessoais de crianças.
 
 ---
 
@@ -74,25 +74,25 @@ Esta Política de Privacidade pode ser atualizada periodicamente para refletir m
 
 ---
 
-# Privacy Policy — Vera Downloader (English)
+# Privacy Policy — Media Link (English)
 
 **Last updated:** December 9, 2026  
-**App:** Vera Downloader (`com.vera.downloader`)  
-**Developer / Data Controller:** Joao Salazar (SoluxMart)  
+**App:** Media Link (`com.media.downloader`)  
+**Developer / Data Controller:** Vera  
 **Privacy & Support Contact:** [support@soluxmart.com](mailto:support@soluxmart.com)  
-**Official URL:** https://vera-downloader.soluxmart.com/privacy-policy
+**Official URL:** https://media-link.soluxmart.com/privacy-policy
 
 ## 1. Overview and Independence
 
-**Vera Downloader** is an independent Android application developed by **Joao Salazar (SoluxMart)** that parses user-supplied public media links and saves videos, images, and audio locally on the device.
+**Media Link** is an independent Android application developed by **Vera** that parses user-supplied public media links and saves videos, images, and audio locally on the device.
 
-Vera Downloader is **not affiliated with, endorsed by, or connected to** any third-party video platform, social network, or trademark owner. The app **requires no account or login**, **displays no ads**, and **contains no analytics, advertising, or crash-tracking SDKs**.
+Media Link is **not affiliated with, endorsed by, or connected to** any third-party video platform, social network, or trademark owner. The app **requires no account or login**, **displays no ads**, and **contains no analytics, advertising, or crash-tracking SDKs**.
 
 ## 2. Data Stored Locally on Your Device
 
-- **Download history (`vera.db`):** source URL, origin label, title, author handle, thumbnail URL, media type, quality, MIME type, file name, local content URI, download status/progress, error messages, and timestamps.
-- **App preferences (`vera_settings`):** language, theme, preferred quality, Wi-Fi-only toggle, auto-download toggle, and optional floating shortcut toggle.
-- **Downloaded media files:** stored locally in shared device storage (`Movies/Vera Downloader`, `Pictures/Vera Downloader`, `Music/Vera Downloader`), with temporary processing files removed from app cache after completion.
+- **Download history (`media_link.db`):** source URL, origin label, title, author handle, thumbnail URL, media type, quality, MIME type, file name, local content URI, download status/progress, error messages, and timestamps.
+- **App preferences (`media_link_settings`):** language, theme, preferred quality, Wi-Fi-only toggle, auto-download toggle, and optional floating shortcut toggle.
+- **Downloaded media files:** stored locally in shared device storage (`Movies/Media Link`, `Pictures/Media Link`, `Music/Media Link`), with temporary processing files removed from app cache after completion.
 - **Clipboard:** read **only** when you explicitly tap **Paste** or open the optional floating shortcut window.
 
 Because `android:allowBackup="true"` is set, Android's system backup (if enabled on your device) may back up local app settings and history to your device backup account.
@@ -116,11 +116,11 @@ The developer does **not** operate a backend server to collect or store user dat
 
 ## 5. Data Deletion and User Control
 
-You can delete individual entries or clear completed items in **History**, erase all local app data via **Android Settings → Apps → Vera Downloader → Storage → Clear data**, or uninstall the app. To request deletion of any support email you sent us, contact **[support@soluxmart.com](mailto:support@soluxmart.com)** or visit https://vera-downloader.soluxmart.com/support.
+You can delete individual entries or clear completed items in **History**, erase all local app data via **Android Settings → Apps → Media Link → Storage → Clear data**, or uninstall the app. To request deletion of any support email you sent us, contact **[support@soluxmart.com](mailto:support@soluxmart.com)** or visit https://media-link.soluxmart.com/support.
 
 ## 6. Children's Privacy
 
-Vera Downloader is not directed to children under 13 and does not knowingly collect personal information from children.
+Media Link is not directed to children under 13 and does not knowingly collect personal information from children.
 
 ## 7. Changes to This Policy
 

@@ -12,7 +12,7 @@ das telas inicial e Como baixar. Base: commit `599d238`.
 - [x] Restaurar parsers, fila/downloads, helpers, overlay, telas e manifesto antigos.
 - [x] Preservar compatibilidade dos registros LOCAL sem apagar os originais.
 - [x] Traduzir os seis passos com chaves estáveis, incluindo português.
-- [x] Compilar, testar e verificar o APK instalado no AVD do Vera.
+- [x] Compilar, testar e verificar o APK instalado no AVD do Media Link.
 - [x] Registrar resultado real e deixar emulador visível para teste do usuário.
 
 INTENT: a versão1.1 aceita arquivos diretos/importação; o usuário pediu o fluxo anterior e a tradução dos seis passos; o README do commit599d238 descreve downloads das quatro plataformas. Restauramos esse comportamento com proteção dos originais importados.
@@ -53,7 +53,7 @@ Resultados já observados:
   existente continuam idênticas; só foram acrescentadas seis chaves.
 - Primeiro APK instalado com `adb install -r`, sem desinstalar/limpar dados. Aplicativo
   iniciou e conservou o registro LOCAL criado pelo QA anterior e o idioma inglês.
-- AVD próprio `Vera_Authorized_API35`, serial `emulator-5554`: os seis passos em inglês
+- AVD próprio `MediaLink_Authorized_API35`, serial `emulator-5554`: os seis passos em inglês
   foram lidos da árvore nativa de acessibilidade nas duas telas. Capturas em
   `app/build/qa-import/rollback-home.png` e `rollback-how.png`.
 - Limpeza nativa do histórico removeu o registro de teste LOCAL; os arquivos

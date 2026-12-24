@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "com.vera.downloader"
+    namespace = "com.media.downloader"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.vera.downloader"
+        applicationId = "com.media.downloader"
         minSdk = 26
         targetSdk = 36
         versionCode = 7

@@ -29,7 +29,7 @@ imutável já validado daquela versão; não substitui silenciosamente seus byte
   exige nova prova de igualdade oficial na mesma execução, sem registrar valor.
 - JDK17, SDK36, testes JVM/Python, lint, assembleRelease e bundleRelease.
 - Verificação APK unsigned/ZIP/zipalign e AAB unsigned/bundletool/metadados/DEX.
-- Artifact `vera-candidate-<SHA>-<attempt>` com validade de7 dias; proveniência e
+- Artifact `media-link-candidate-<SHA>-<attempt>` com validade de7 dias; proveniência e
   checksums em `manifest.json`/`SHA256SUMS.txt`. Relatórios de falha são sanitizados.
 - Nenhum keystore ou credencial Play fornecido ao build.
 

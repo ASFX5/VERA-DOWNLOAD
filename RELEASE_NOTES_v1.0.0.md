@@ -1,6 +1,6 @@
-# Vera Downloader v1.0.0
+# Media Link v1.0.0
 
-First public release of Vera Downloader, a native Android downloader for TikTok, YouTube,
+First public release of Media Link, a native Android downloader for TikTok, YouTube,
 Instagram, and Facebook.
 
 ## Highlights
@@ -25,14 +25,14 @@ Download the APK below and open it on Android 8.0 or newer. Allow install from t
 or file manager if Android asks. The APK is signed; Play Protect may warn because it is not
 distributed through Google Play.
 
-- `vera-downloader-v1.0.0.apk`
+- `media-link-v1.0.0.apk`
 - Size: 12,285,101 bytes
 - SHA-256: `9a6c1890f4ccb9b0a9ebbdc63029114570279a763325514b08673a9a8da48050`
 
 ADB:
 
 ```bash
-adb install -r vera-downloader-v1.0.0.apk
+adb install -r media-link-v1.0.0.apk
 ```
 
 ## Notes
@@ -43,5 +43,5 @@ adb install -r vera-downloader-v1.0.0.apk
 - The app does not bypass DRM or private-content restrictions.
 - Use only content you own or have permission to save.
 
-See the [README](https://github.com/JohnSalazar/vera-downloader#readme) for full
+See the [README](https://github.com/JohnSalazar/media-link#readme) for full
 documentation, architecture, privacy notes, and troubleshooting.

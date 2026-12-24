@@ -11,7 +11,7 @@ de conteúdo, aprovação de aplicativo ou disponibilidade para uma conta espec�
 Implementar importação local por seletor oficial Android e atalhos que abrem os serviços
 oficiais. O usuário obtém seus arquivos pelos recursos disponibilizados pela plataforma
 e seleciona a mídia no aparelho. Não automatizar navegador, extrair cookies, interpretar
-HTML, importar uma URL de CDN social como se fosse autorização ou pedir senhas no Vera.
+HTML, importar uma URL de CDN social como se fosse autorização ou pedir senhas no Media Link.
 
 Nenhuma integração autenticada de download está liberada por esta pesquisa. Não foram
 examinados segredos, cadastrados aplicativos nem autenticadas contas; não há evidência
@@ -21,7 +21,7 @@ condições abaixo precisam ser satisfeitas antes de ativar cada capacidade.
 
 ## Matriz de viabilidade
 
-| Plataforma/caminho | Metadados e publicação | Arquivo audiovisual próprio | Dependências e situação para o Vera |
+| Plataforma/caminho | Metadados e publicação | Arquivo audiovisual próprio | Dependências e situação para o Media Link |
 | --- | --- | --- | --- |
 | YouTube Data API | Referência documenta listar/gerenciar vídeos e fazer upload; login não cria endpoint de download | Não usar como extrator. Política III.E.1 exige aprovação escrita do YouTube para cópias audiovisuais | Cadastro Google/OAuth e escopos não resolvem a ausência dessa autorização. Sem download por esta API. [Y1][Y2] |
 | YouTube Studio/Google Takeout | Operação feita no serviço oficial | Ajuda oficial permite baixar uploads próprios pelo Studio e exportar pelo Takeout | Executável como orientação/atalho e posterior seleção local. Não controlar a sessão nem prometer salvar vídeos de terceiros. [Y3] |

@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: vera-candidate-${{ github.ref }}
+  group: media-link-candidate-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,9 +34,9 @@ jobs:
           free -m
           swapon --show
           df -h "$RUNNER_TEMP"
-          dd if=/dev/zero of="$RUNNER_TEMP/vera-io-preflight" bs=1M count=32 conv=fsync status=none
-          test "$(stat -c %s "$RUNNER_TEMP/vera-io-preflight")" = 33554432
-          rm -- "$RUNNER_TEMP/vera-io-preflight"
+          dd if=/dev/zero of="$RUNNER_TEMP/media-link-io-preflight" bs=1M count=32 conv=fsync status=none
+          test "$(stat -c %s "$RUNNER_TEMP/media-link-io-preflight")" = 33554432
+          rm -- "$RUNNER_TEMP/media-link-io-preflight"
 
       - name: Checkout exact workflow commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -180,7 +180,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: vera-candidate-${{ github.sha }}-${{ github.run_attempt }}
+          name: media-link-candidate-${{ github.sha }}-${{ github.run_attempt }}
           path: release-output/
           if-no-files-found: error
           retention-days: 7
