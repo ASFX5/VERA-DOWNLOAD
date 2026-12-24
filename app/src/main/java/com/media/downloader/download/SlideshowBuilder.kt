@@ -91,11 +91,11 @@ object SlideshowBuilder {
             val frameCount = ((safeDuration / 1000.0) * FPS).toInt().coerceAtLeast(FPS)
             val videoOnly = File(dir, "video_${System.currentTimeMillis()}.mp4")
             Log.d(
-                "VeraSlideshow",
+                "MediaLinkSlideshow",
                 "images=${imageUrls.size} bitmaps=${bitmaps.size} frames=$frameCount audio=${audio?.length()}"
             )
             val encoded = encode(bitmaps, frameCount, videoOnly, onProgress, width, height)
-            Log.d("VeraSlideshow", "encoded=$encoded size=${videoOnly.length()}")
+            Log.d("MediaLinkSlideshow", "encoded=$encoded size=${videoOnly.length()}")
             if (!encoded && width != 720) {
                 // Alguns encoders recusam 1080p; tenta 720p antes de desistir.
                 val small = bitmaps.map {
@@ -122,7 +122,7 @@ object SlideshowBuilder {
             output.delete()
             val muxed = Mp4Remuxer.remux(videoOnly, audio, output)
             Log.d(
-                "VeraSlideshow",
+                "MediaLinkSlideshow",
                 "remux=$muxed video=${videoOnly.length()} audio=${audio.length()} output=${output.length()}"
             )
             if (muxed) {
@@ -294,7 +294,7 @@ object SlideshowBuilder {
             }
             samples > 0 && output.length() > 0
         } catch (throwable: Throwable) {
-            Log.e("VeraSlideshow", "Falha ao codificar vídeo", throwable)
+            Log.e("MediaLinkSlideshow", "Falha ao codificar vídeo", throwable)
             output.delete()
             false
         } finally {
